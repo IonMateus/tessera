@@ -1,3 +1,5 @@
+[English version](#english)
+
 # Testes
 
 ## Como os testes foram feitos
@@ -84,3 +86,94 @@ Durante o desenvolvimento, uma varredura mais ampla também abriu, em vários po
 | Conferido | Resultado |
 |---|---|
 | Largura das páginas: início, demonstração, regras, auditoria e verificar mensagem | Todas com 390 px, sem rolagem lateral |
+
+---
+
+<a id="english"></a>
+
+# Tests
+
+## How the tests were run
+
+- **Environment:** Node.js 22, Playwright 1.63, Chromium 158 without a window (headless). `index.html` was opened straight from the file, as a person would open it, with no server.
+- **Screens:** desktop (1440 × 900) and mobile (iPhone 13 emulation, 390 px wide).
+- **Real use of the interface:** the script (`testes.js`) does not call functions from outside to move the case forward. It clicks the **Do it for me** button, the same one a person uses, which moves the cursor and clicks the buttons on screen. Results are read from the site's own state and from what appears on screen.
+- **Clean state:** before each family, the data stored in the browser was erased.
+- **Short animations:** the site was opened with `?rapido`, which only shortens the animations. The rules and calculations are the same.
+- **Result:** all tests passed, with no errors in the browser console. The whole run takes about 40 seconds.
+
+## Results
+
+### 1. Almeida family, from start to finish
+
+John dies in Valdoria. His daughter Anna (60%) lives in the same country, and his son Theo (40%) lives in Nortania.
+
+| Checked | Result |
+|---|---|
+| Final state of the case | Closed |
+| Where the shares went | 1,000 of 1,000 to the heirs, nothing left over |
+| Each person's choice | Anna kept 600 shares, Theo kept 400 |
+| Audit trail | Intact, from the first record to the last |
+| Case rebuilt from the audit trail alone | Reached exactly the same state |
+
+### 2. Duarte family, from start to finish
+
+Helen dies in Nortania, where every case goes through an analyst, the age of majority is 21 and half is reserved for the heirs. Her grandson Lucas (30%) is 19. Her friend Bruno (70%) is not an heir and lives in Costa Lume, where only redemption is allowed.
+
+| Checked | Result |
+|---|---|
+| Final state of the case | Closed |
+| Lucas, a minor | 600 shares went to legal assistance; nothing was done on his behalf |
+| Bruno, who is not an heir | 400 shares were reserved for the heirs |
+| Bruno, who can only redeem | Redeemed 1,000 shares: US$ 116,400 net, already minus the 3% fee |
+| Total | 1,000 transferred + 1,000 in legal assistance = 2,000, the whole position |
+| Audit trail | Intact |
+
+### 3. Income tax statement
+
+| Checked | Result |
+|---|---|
+| Opening | The statement opens on top of the redemption confirmation |
+| Amounts | Gross US$ 120,000, fee US$ 3,600, net US$ 116,400 |
+| Closing | Only the statement closes; the confirmation stays open |
+
+### 4. Heir who does not answer
+
+In the Almeida family, Theo receives the notice and disappears. The scenario clock was moved forward 7 days (reminder), 7 more (advisor) and to the end of the dispute period.
+
+| Checked | Result |
+|---|---|
+| End of the period, no answer | The analyst granted the single extension allowed; Anna carried on normally |
+| End of the extension, still no answer | The only option offered to the analyst was to refer his share to legal assistance |
+| End of the case | Anna received 600; Theo's 400 were reserved |
+
+### 5. Proving the rules and the intruder
+
+On the **Audit trail** page, the **Prove the rules** button runs 200 random stories, with the wrong people trying to act, forged documents, actions at the wrong time and repeated attempts. The stories use a fixed seed, so the numbers are the same on any computer.
+
+| Checked | Result |
+|---|---|
+| Actions tried | 11,795 |
+| Actions refused by the system | 5,743 |
+| Transfers made | 400 |
+| Transfers outside the rules | 0 |
+| An intruder changes an old record | The chain broke and pointed to the changed record |
+| Change undone | The chain matched again |
+
+### 6. Languages
+
+While running in English, the site keeps track of every text on screen that it does not find in the dictionary (`traducao.js`). That list was read after going through both families entirely.
+
+| Checked | Result |
+|---|---|
+| English, after both families | No text without a translation |
+| Portuguese | No English text on screen |
+| Switching languages | Instant, without reloading the page |
+
+During development, a broader sweep also opened, at several points in each family, every person, window and page (full ruling, documents, plan history, rules, audit trail and message verification). That came to about 1,500 different texts on screen, and none was left untranslated.
+
+### 7. Mobile
+
+| Checked | Result |
+|---|---|
+| Page width: home, demo, rules, audit trail and verify a message | All at 390 px, no horizontal scrolling |
